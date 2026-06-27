@@ -22,6 +22,12 @@ if (document.querySelector('meta[name="markpin-app"]')) {
     if (data.type === 'MARKPIN_BRIDGE_ACK' && data.actionId) {
       void chrome.runtime.sendMessage({ type: 'MARKPIN_ACK_ACTION', actionId: data.actionId, status: data.status });
     }
+    if (data.type === 'MARKPIN_BRIDGE_NOTE_INDEX') {
+      void chrome.runtime.sendMessage({ type: 'MARKPIN_UPDATE_NOTE_INDEX', notes: (data as { notes?: unknown[] }).notes ?? [] });
+    }
+    if (data.type === 'MARKPIN_BRIDGE_SEND_TO_CHAT') {
+      void chrome.runtime.sendMessage({ type: 'MARKPIN_SEND_TO_CHAT', prompt: String((data as { prompt?: string }).prompt || '') });
+    }
   });
 
   chrome.runtime.onMessage.addListener((message) => {

@@ -3,9 +3,10 @@
   "name": "MarkPin Companion — BETA",
   "short_name": "MarkPin",
   "version": "__VERSION__",
-  "description": "Salve respostas de chats de IA no MarkPin e envie ações revisáveis para o editor local.",
+  "description": "Capture a web, sincronize conversas de IA e organize tudo no MarkPin local-first.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "contextMenus", "sidePanel", "scripting", "activeTab"],
+  "optional_permissions": ["tabs", "notifications"],
   "host_permissions": ["__MARKPIN_WEB_MATCH__", "http://localhost/*", "http://127.0.0.1/*"],
   "optional_host_permissions": ["https://chatgpt.com/*"],
   "background": {
@@ -29,6 +30,27 @@
   },
   "side_panel": {
     "default_path": "sidepanel.html"
+  },
+  "omnibox": {
+    "keyword": "mp"
+  },
+  "commands": {
+    "markpin-open-panel": {
+      "suggested_key": { "default": "Ctrl+Shift+M", "mac": "Command+Shift+M" },
+      "description": "Abrir o MarkPin Companion"
+    },
+    "markpin-quick-note": {
+      "suggested_key": { "default": "Ctrl+Shift+N", "mac": "Command+Shift+N" },
+      "description": "Abrir nota rápida"
+    },
+    "markpin-save-selection": {
+      "suggested_key": { "default": "Ctrl+Shift+S", "mac": "Command+Shift+S" },
+      "description": "Salvar seleção atual"
+    },
+    "markpin-add-current-page": {
+      "suggested_key": { "default": "Ctrl+Shift+A", "mac": "Command+Shift+A" },
+      "description": "Adicionar página atual ao MarkPin"
+    }
   },
   "content_scripts": [
     {

@@ -40,14 +40,25 @@ MarkPin é um editor Markdown local-first para anotações rápidas, documentos 
 ### MarkPin Companion
 
 - Código-fonte incluído no mesmo repositório em [`apps/extension`](apps/extension).
-- Extensão Chrome Manifest V3.
-- Side panel com nota rápida, configuração do endereço e AI Inbox.
-- Permissão opcional para `chatgpt.com`.
-- Botão **Salvar no MarkPin** inserido nas respostas do ChatGPT.
-- Reconstrução básica da resposta em Markdown.
-- Detecção de ações estruturadas `markpin-action/v1`.
-- Menu de contexto para salvar seleção ou página.
-- Fila local de ações quando o MarkPin estiver fechado.
+- Extensão Chrome Manifest V3 com painel lateral ampliado.
+- Navegação expandida ou compacta em ícones, com preferência persistente.
+- Temas claro, escuro e sistema; tamanhos normal, grande e extra grande.
+- Endereço padrão configurável por `MARKPIN_DEFAULT_URL` e sobrescrevível no painel.
+- Sincronização de cada conversa do ChatGPT em uma única nota, sem duplicações.
+- Opção para incluir mensagens do usuário, da IA ou ambas.
+- Captura de respostas, seleções, páginas, links, imagens e vídeos.
+- Web Clipper com extração do conteúdo principal para Markdown.
+- Caixa de entrada diária opcional.
+- Sessões de pesquisa com fontes acumuladas automaticamente.
+- Workspaces de abas salvos e restauráveis.
+- Busca de notas pela barra de endereço usando `mp`.
+- Receitas de captura padrão e personalizadas.
+- Capturas para desenvolvedores: snippets, erros/logs, comandos e ADRs.
+- Atalhos configuráveis em `chrome://extensions/shortcuts`.
+- Notas relacionadas à página atual.
+- Fluxo MarkPin → ChatGPT → ação estruturada revisável.
+- Notificações opcionais para falhas e ações que exigem atenção.
+- Fila local quando o MarkPin estiver fechado.
 - Comunicação local extensão ↔ aplicação sem backend.
 - Nenhum JavaScript remoto, `eval` ou script baixado em runtime.
 - Link de instalação exibido pelo site quando `VITE_COMPANION_URL` estiver configurada.
@@ -167,6 +178,7 @@ dist/markpin-companion-beta.zip
 Antes de submeter à Chrome Web Store, configure o endereço exato da aplicação:
 
 ```bash
+MARKPIN_DEFAULT_URL="https://SEU_USUARIO.github.io/SEU_REPOSITORIO/" \
 MARKPIN_WEB_MATCH="https://SEU_USUARIO.github.io/SEU_REPOSITORIO/*" npm run build:extension
 npm run package:extension
 ```
@@ -175,7 +187,7 @@ Consulte [`apps/extension/README.md`](apps/extension/README.md), [`docs/COMPANIO
 
 ## GitHub Pages
 
-O workflow `.github/workflows/pages.yml` já está preparado.
+Somente o workflow `.github/workflows/pages.yml` está habilitado. Os workflows de CI e empacotamento da extensão foram movidos para `.github/workflows-disabled/` e não são executados pelo GitHub Actions.
 
 1. Crie um repositório no GitHub e envie o projeto.
 2. Em **Settings → Pages**, selecione **GitHub Actions** como source.
@@ -204,12 +216,13 @@ A PWA é opcional: o site funciona normalmente sem instalação. Quando o navega
 
 ## MarkPin Action Protocol
 
-Ações suportadas no MVP:
+Ações suportadas:
 
 - `notes.create`
 - `notes.append`
 - `notes.replace`
 - `notes.addTags`
+- `notes.upsertExternal` — mantém uma única nota por conversa, pesquisa, caixa diária ou outra fonte externa
 
 A documentação pública fica em:
 

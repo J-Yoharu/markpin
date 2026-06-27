@@ -45,5 +45,13 @@ export function useExtensionBridge() {
     };
   }, [post, requestPending]);
 
-  return { connected, actions, requestPending, acknowledge };
+  const publishNoteIndex = useCallback((notes: unknown[]) => {
+    post({ type: 'MARKPIN_BRIDGE_NOTE_INDEX', notes });
+  }, [post]);
+
+  const sendToChat = useCallback((prompt: string) => {
+    post({ type: 'MARKPIN_BRIDGE_SEND_TO_CHAT', prompt });
+  }, [post]);
+
+  return { connected, actions, requestPending, acknowledge, publishNoteIndex, sendToChat };
 }

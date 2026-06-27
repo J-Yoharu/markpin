@@ -1,4 +1,4 @@
-import type { AiAccess, MarkPinActor } from '@protocol';
+import type { AiAccess, ExternalSource, MarkPinActor } from '@protocol';
 
 export type StorageBackend = 'opfs' | 'idb';
 
@@ -21,6 +21,7 @@ export interface NoteMeta {
   characterCount: number;
   storageBackend: StorageBackend;
   lastActor?: MarkPinActor;
+  source?: ExternalSource;
 }
 
 export interface NoteDocument {

@@ -50,11 +50,13 @@ import {
   createNote,
   estimateStorage,
   exportLibrary,
+  findNoteBySource,
   getNote,
   getSettings,
   importLibrary,
   isStoragePersistent,
   listHistory,
+  listShareableNoteIndex,
   listNotes,
   permanentlyDeleteNote,
   readHistory,
@@ -99,6 +101,7 @@ function actionLabel(action: MarkPinAction) {
     case 'notes.append': return 'Acrescentar conteúdo';
     case 'notes.replace': return 'Substituir conteúdo';
     case 'notes.addTags': return `Adicionar tags: ${action.input.tags.join(', ')}`;
+    case 'notes.upsertExternal': return `Sincronizar “${action.input.title}”`;
   }
 }
 
@@ -134,8 +137,14 @@ export function App() {
   const pipController = useRef<PipController | null>(null);
   const currentIdRef = useRef<string | null>(null);
   const searchWorker = useRef<Worker | null>(null);
-  const { connected: extensionConnected, actions, acknowledge } = useExtensionBridge();
+  const { connected: extensionConnected, actions, acknowledge, publishNoteIndex, sendToChat } = useExtensionBridge();
+  const autoApplyingRef = useRef(new Set<string>());
   const pwa = usePwa();
+
+  useEffect(() => {
+    if (!extensionConnected) return;
+    void listShareableNoteIndex().then((index) => publishNoteIndex(index));
+  }, [extensionConnected, notes, publishNoteIndex]);
 
   const refreshNotes = useCallback(async () => setNotes(await listNotes()), []);
 
@@ -184,10 +193,19 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash === '#new') void handleCreateNote();
-    if (hash === '#ai-inbox') setAiInboxOpen(true);
-  }, []);
+    const handleHash = () => {
+      const hash = window.location.hash;
+      if (hash === '#new') void handleCreateNote();
+      if (hash === '#ai-inbox') setAiInboxOpen(true);
+      const noteId = new URLSearchParams(hash.replace(/^#/, '')).get('note');
+      const search = new URLSearchParams(hash.replace(/^#/, '')).get('search');
+      if (noteId) void loadNote(noteId);
+      if (search) setQuery(search);
+    };
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, [loadNote]);
 
   const saveCurrent = useCallback(async (forceSnapshot = false) => {
     if (!current || !dirty) return;
@@ -395,9 +413,32 @@ export function App() {
     if (!parsed.success) throw new Error('INVALID_ACTION');
     const value = parsed.data;
     if (value.operation === 'notes.create') {
-      const created = await createNote({ ...value.input, actor: value.actor });
+      const created = await createNote({ ...value.input, actor: value.actor, source: value.input.source });
       await refreshNotes();
       await loadNote(created.meta.id);
+    } else if (value.operation === 'notes.upsertExternal') {
+      const existing = await findNoteBySource(value.input.source.type, value.input.source.id);
+      if (existing?.meta.sensitive || existing?.meta.aiAccess === 'blocked' || existing?.meta.aiAccess === 'read') throw new Error('AI_ACCESS_DENIED');
+      const updated = existing
+        ? await saveNote(existing.meta.id, {
+            content: value.input.mode === 'append' ? `${existing.content}
+
+${value.input.content}` : value.input.content,
+            title: value.input.title,
+            folder: value.input.folder || existing.meta.folder,
+            tags: [...new Set([...existing.meta.tags, ...value.input.tags])],
+            source: value.input.source
+          }, { actor: value.actor, snapshot: true, operation: 'ai-replace' })
+        : await createNote({
+            title: value.input.title,
+            content: value.input.content,
+            folder: value.input.folder,
+            tags: value.input.tags,
+            actor: value.actor,
+            source: value.input.source
+          });
+      await refreshNotes();
+      if (!current || current.meta.id === updated.meta.id || (current.meta.source?.type === value.input.source.type && current.meta.source.id === value.input.source.id)) await loadNote(updated.meta.id);
     } else {
       const target = await getNote(value.target.id);
       if (!target) throw new Error('NOTE_NOT_FOUND');
@@ -426,6 +467,22 @@ export function App() {
       if (current?.meta.id === target.meta.id) await loadNote(target.meta.id);
     }
     acknowledge(value.id, 'applied');
+  }
+
+  useEffect(() => {
+    for (const action of actions) {
+      if (action.execution !== 'auto' || autoApplyingRef.current.has(action.id)) continue;
+      autoApplyingRef.current.add(action.id);
+      void applyAction(action).catch((error) => {
+        console.error('Falha ao aplicar ação automática', error);
+        autoApplyingRef.current.delete(action.id);
+      });
+    }
+  }, [actions]);
+
+  function workWithAi() {
+    if (!current || current.meta.sensitive || current.meta.aiAccess === 'blocked') return;
+    sendToChat(`Trabalhe com esta nota do MarkPin. Preserve o significado e proponha uma versão revisada em Markdown. Ao final, inclua também um bloco de código JSON válido no protocolo markpin-action/v1 usando a operação notes.replace, target.id = "${current.meta.id}", target.baseRevision = "${current.meta.revision}" e input.content contendo a versão completa revisada. Não use notes.delete nem altere sensibilidade.\n\nNota: ${title}\nID: ${current.meta.id}\nRevisão: ${current.meta.revision}\n\n<markpin-note>\n${content}\n</markpin-note>`);
   }
 
   async function exportCurrent() {
@@ -597,6 +654,7 @@ export function App() {
                   </div>
                 </div>
                 <div className="document-actions">
+                  {extensionConnected && !current.meta.sensitive && current.meta.aiAccess !== 'blocked' && <button onClick={workWithAi} title="Trabalhar com IA"><Bot size={17} /></button>}
                   <button className={current.meta.pinned ? 'active' : ''} onClick={() => updateMeta({ pinned: !current.meta.pinned })} title={t('pinned')}><Pin size={17} /></button>
                   <button className={current.meta.favorite ? 'active' : ''} onClick={() => updateMeta({ favorite: !current.meta.favorite })} title={t('favorites')}><Star size={17} /></button>
                   <button className={current.meta.sensitive ? 'danger-active' : ''} onClick={() => updateMeta({ sensitive: !current.meta.sensitive, aiAccess: current.meta.sensitive ? 'inherit' : 'blocked' })} title={t('sensitive')}><ShieldCheck size={17} /></button>

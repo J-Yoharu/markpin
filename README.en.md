@@ -14,7 +14,11 @@ MarkPin is a local-first Markdown editor with a web/PWA interface, a floating Do
 - Responsive interface and focus mode.
 - Installable offline PWA.
 - Floating editable PiP window.
-- Chrome Manifest V3 extension with ChatGPT capture and side panel.
+- Chrome Manifest V3 extension with a large/compact side panel.
+- One-note-per-conversation ChatGPT sync.
+- Web clipper, daily inbox, research sessions, tab workspaces and capture recipes.
+- Omnibox note search with `mp`, keyboard shortcuts and developer captures.
+- MarkPin → ChatGPT → reviewable action workflow.
 - AI Inbox and a strict, schema-validated action protocol.
 - Sensitive notes are never available to AI actions.
 
@@ -61,13 +65,14 @@ dist/markpin-companion-beta.zip
 
 ## GitHub Pages
 
-Push to `main`, enable **GitHub Actions** under repository Pages settings, and the included workflow will publish `dist/web`.
+Push to `main`, enable **GitHub Actions** under repository Pages settings, and the included workflow will publish `dist/web`. Only `.github/workflows/pages.yml` is enabled; other workflow examples are stored under `.github/workflows-disabled/`.
 
 ## Extension beta
 
 Build with the final GitHub Pages match pattern before uploading to the Chrome Web Store:
 
 ```bash
+MARKPIN_DEFAULT_URL="https://YOUR_USER.github.io/YOUR_REPOSITORY/" \
 MARKPIN_WEB_MATCH="https://YOUR_USER.github.io/YOUR_REPOSITORY/*" npm run build:extension
 npm run package:extension
 ```

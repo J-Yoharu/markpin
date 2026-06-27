@@ -5,9 +5,33 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+
+async function loadLocalEnv(fileName) {
+  try {
+    const contents = await readFile(path.join(root, fileName), 'utf8');
+    for (const rawLine of contents.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      const separator = line.indexOf('=');
+      if (separator < 1) continue;
+      const key = line.slice(0, separator).trim();
+      let value = line.slice(separator + 1).trim();
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+      process.env[key] ??= value;
+    }
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+}
+
+await loadLocalEnv('.env');
+await loadLocalEnv('.env.local');
+
 const extensionRoot = path.join(root, 'apps', 'extension');
 const output = path.join(root, 'dist', 'extension');
 const alias = { '@protocol': path.join(root, 'packages', 'protocol', 'src') };
+const defaultMarkPinUrl = process.env.MARKPIN_DEFAULT_URL || process.env.VITE_MARKPIN_WEB_URL || 'http://localhost:5173/';
+const define = { __MARKPIN_DEFAULT_URL__: JSON.stringify(defaultMarkPinUrl) };
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -18,6 +42,7 @@ await build({
   publicDir: false,
   plugins: [react()],
   resolve: { alias },
+  define,
   build: {
     outDir: output,
     emptyOutDir: false,
@@ -31,6 +56,7 @@ async function buildScript(entry, fileName, format) {
   await build({
     configFile: false,
     resolve: { alias },
+    define,
     build: {
       outDir: output,
       emptyOutDir: false,

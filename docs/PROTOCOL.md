@@ -55,3 +55,36 @@ Adiciona tags sem remover as existentes.
 - append: 5 MB;
 - até 30 tags;
 - nenhuma propriedade desconhecida é transformada em execução.
+
+
+## notes.upsertExternal
+
+Mantém uma única nota vinculada a uma fonte externa. É usado por sincronização de conversas, pesquisas, caixa diária e sessões de navegador.
+
+```json
+{
+  "protocol": "markpin-action/v1",
+  "id": "upsert-chatgpt-conversation-123",
+  "operation": "notes.upsertExternal",
+  "execution": "auto",
+  "actor": {
+    "type": "extension",
+    "client": "chatgpt-web",
+    "conversationId": "conversation-123"
+  },
+  "input": {
+    "source": {
+      "type": "chatgpt-conversation",
+      "id": "conversation-123",
+      "url": "https://chatgpt.com/c/conversation-123"
+    },
+    "title": "Planejamento do MarkPin",
+    "content": "# Planejamento do MarkPin\n\n...",
+    "tags": ["chatgpt", "conversa"],
+    "folder": "Conversas/ChatGPT",
+    "mode": "replace"
+  }
+}
+```
+
+A aplicação procura uma nota com a mesma combinação `source.type + source.id`. Se encontrar, cria snapshot e atualiza; caso contrário, cria a nota. Notas sensíveis ou bloqueadas para IA rejeitam a operação.

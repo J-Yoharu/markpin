@@ -1,5 +1,18 @@
 # Changelog
 
+
+## 0.3.0 — 2026-06-27
+
+- Sincronização contínua de conversas do ChatGPT em uma única nota.
+- Painel lateral da extensão redesenhado com interface maior e menu compacto.
+- URL padrão do MarkPin configurável por ambiente.
+- Web Clipper, caixa diária, pesquisas, workspaces de abas e receitas.
+- Omnibox `mp`, atalhos de teclado e capturas especializadas para desenvolvimento.
+- Índice seguro de notas não sensíveis no Companion.
+- Fluxo MarkPin → ChatGPT → ação revisável.
+- Somente o workflow de GitHub Pages permanece habilitado.
+
+
 ## 0.2.0 — 2026-06-27
 
 - Menu lateral compacto em ícones com preferência persistente.

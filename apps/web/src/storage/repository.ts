@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { MarkPinActor } from '@protocol';
+import type { ExternalSource, MarkPinActor } from '@protocol';
 import type { AppSettings, HistoryEntry, NoteDocument, NoteMeta, StorageBackend } from '../types';
 
 interface ContentRecord {
@@ -182,6 +182,20 @@ export async function listNotes(): Promise<NoteMeta[]> {
   return notes.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+
+export async function findNoteBySource(type: string, id: string): Promise<NoteDocument | null> {
+  const notes = await listNotes();
+  const match = notes.find((note) => note.source?.type === type && note.source.id === id);
+  return match ? getNote(match.id) : null;
+}
+
+export async function listShareableNoteIndex(): Promise<Array<Pick<NoteMeta, 'id' | 'title' | 'folder' | 'tags' | 'updatedAt' | 'excerpt' | 'source'>>> {
+  const notes = await listNotes();
+  return notes
+    .filter((note) => !note.trashed && !note.sensitive && note.aiAccess !== 'blocked')
+    .map(({ id, title, folder, tags, updatedAt, excerpt, source }) => ({ id, title, folder, tags, updatedAt, excerpt, source }));
+}
+
 export async function getNote(id: string): Promise<NoteDocument | null> {
   const meta = await (await database()).get('notes', id);
   if (!meta) return null;
@@ -194,6 +208,7 @@ export async function createNote(input?: {
   folder?: string;
   tags?: string[];
   actor?: MarkPinActor;
+  source?: ExternalSource;
 }): Promise<NoteDocument> {
   const id = crypto.randomUUID();
   const content = input?.content ?? '# Nova nota\n\n';
@@ -217,6 +232,7 @@ export async function createNote(input?: {
     revision,
     storageBackend,
     lastActor: input?.actor ?? humanActor,
+    source: input?.source,
     ...stats
   };
   await (await database()).put('notes', meta);
@@ -260,6 +276,7 @@ export async function saveNote(
     pinned?: boolean;
     archived?: boolean;
     trashed?: boolean;
+    source?: ExternalSource;
   },
   options?: { actor?: MarkPinActor; snapshot?: boolean; operation?: HistoryEntry['operation']; baseRevision?: string }
 ): Promise<NoteDocument> {
@@ -307,7 +324,8 @@ export async function updateNoteMeta(id: string, changes: Partial<NoteMeta>): Pr
     favorite: changes.favorite,
     pinned: changes.pinned,
     archived: changes.archived,
-    trashed: changes.trashed
+    trashed: changes.trashed,
+    source: changes.source
   });
   return updated.meta;
 }
