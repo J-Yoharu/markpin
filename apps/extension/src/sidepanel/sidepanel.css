@@ -1,0 +1,42 @@
+:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color:#eef1ff; background:#090d18; --surface:#101625; --surface2:#161d30; --line:rgba(255,255,255,.1); --muted:#99a3c8; --accent:#7567ff; }
+* { box-sizing:border-box; }
+body { margin:0; min-width:300px; background:radial-gradient(circle at 80% 0,#22294d,#090d18 42%); }
+button,input,textarea { font:inherit; }
+button { color:inherit; cursor:pointer; }
+.panel-shell { min-height:100vh; display:flex; flex-direction:column; }
+.panel-header { height:58px; display:flex; align-items:center; justify-content:space-between; padding:0 13px; border-bottom:1px solid var(--line); background:rgba(9,13,24,.82); backdrop-filter:blur(10px); position:sticky; top:0; z-index:2; }
+.panel-brand { display:flex; align-items:center; gap:9px; }
+.mark { width:31px; height:31px; display:grid; place-items:center; border-radius:10px; background:linear-gradient(145deg,#a99fff,#6555ed 58%,#3b2eb9); font-weight:900; box-shadow:0 8px 20px rgba(91,73,233,.32); }
+.panel-brand strong,.panel-brand span { display:block; }
+.panel-brand strong { font-size:13px; }
+.panel-brand span { margin-top:1px; color:#9c91ff; font-size:7px; letter-spacing:.13em; font-weight:800; }
+.panel-header > button { width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface2); }
+section { margin:10px 10px 0; padding:12px; border:1px solid var(--line); border-radius:12px; background:rgba(16,22,37,.9); }
+.section-title { display:flex; align-items:center; gap:7px; color:#aeb7d8; font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; margin-bottom:10px; }
+.section-title b { margin-left:auto; min-width:19px; height:19px; display:grid; place-items:center; border-radius:99px; background:rgba(117,103,255,.18); color:#b5adff; font-size:9px; }
+label span { display:block; margin-bottom:5px; color:var(--muted); font-size:9px; }
+input,textarea { width:100%; border:1px solid var(--line); border-radius:8px; background:#0b1020; color:#eef1ff; outline:0; padding:8px 9px; font-size:10px; }
+input:focus,textarea:focus { border-color:rgba(117,103,255,.7); box-shadow:0 0 0 3px rgba(117,103,255,.12); }
+textarea { min-height:100px; resize:vertical; line-height:1.5; margin-top:7px; }
+.row { display:flex; justify-content:flex-end; gap:7px; margin-top:8px; }
+button.primary,button.secondary,button.enabled { min-height:31px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:8px; padding:0 10px; font-size:9px; font-weight:750; }
+button.primary { border:1px solid #7567ff; background:linear-gradient(135deg,#8275ff,#6253e8); }
+button.secondary { border:1px solid var(--line); background:var(--surface2); }
+button.enabled { border:1px solid rgba(81,215,165,.3); background:rgba(81,215,165,.11); color:#69dfb5; }
+button.full { width:100%; margin-top:8px; }
+.integration-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.integration-row strong,.integration-row span { display:block; }
+.integration-row strong { font-size:11px; }
+.integration-row span { margin-top:3px; color:var(--muted); font-size:8px; line-height:1.35; }
+.action-list { display:grid; gap:6px; max-height:240px; overflow:auto; }
+.action-list article { position:relative; padding:9px 34px 9px 9px; border:1px solid var(--line); border-radius:9px; background:#0b1020; }
+.action-list article > div { display:flex; justify-content:space-between; gap:8px; }
+.action-list strong { font-size:9px; }
+.action-list span { color:var(--muted); font-size:8px; }
+.action-list p { margin:6px 0 0; color:#cbd1ec; font-size:9px; line-height:1.35; }
+.action-list article > button { position:absolute; right:7px; top:50%; transform:translateY(-50%); width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#7f89ae; }
+.action-list article > button:hover { background:rgba(255,107,128,.1); color:#ff6b80; }
+.empty { display:grid; justify-items:center; gap:7px; padding:20px; color:#687397; font-size:9px; }
+.panel-shell > footer { margin-top:auto; height:38px; display:flex;align-items:center;gap:7px;padding:0 12px;border-top:1px solid var(--line);color:#7f89ae;font-size:8px; }
+.panel-shell > footer button { margin-left:auto;border:0;background:none;color:#a99fff;font-size:8px; }
+.status-dot { width:6px;height:6px;border-radius:50%;background:#51d7a5; }

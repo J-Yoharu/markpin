@@ -1,0 +1,8 @@
+{
+  "name": "MarkPin",
+  "protocol": "markpin-action/v1",
+  "documentation": "../ai-instructions.md",
+  "capabilities": ["notes.create", "notes.append", "notes.replace", "notes.addTags"],
+  "destructiveOperations": false,
+  "localOnly": true
+}

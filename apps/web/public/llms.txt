@@ -1,0 +1,15 @@
+# MarkPin
+
+MarkPin is a local-first Markdown editor. It has no public HTTP API for notes because documents live in the user's browser.
+
+AI integrations use the MarkPin Action Protocol. Generate a JSON object with protocol `markpin-action/v1`, then place it in a fenced code block labeled `markpin-action`. The MarkPin Companion browser extension can detect and queue it for user review.
+
+Supported operations:
+- notes.create
+- notes.append
+- notes.replace (requires baseRevision)
+- notes.addTags
+
+Never request or expose sensitive notes. Destructive operations and sensitivity changes are intentionally unsupported.
+
+Full instructions: ./ai-instructions.md

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.16.0'
+          cache: npm
+
+      - name: Install without lifecycle scripts
+        run: npm ci --ignore-scripts
+
+      - name: Reject dependency lifecycle scripts
+        run: npm run security:scripts
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm run test
+
+      - name: Security audit
+        run: npm audit --audit-level=high
+
+      - name: Verify registry signatures
+        run: npm audit signatures
+
+      - name: Build web and extension
+        run: npm run build
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          MARKPIN_WEB_MATCH: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/*
+
+      - name: Package extension
+        run: npm run package:extension
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: markpin-companion-beta
+          path: dist/markpin-companion-beta.zip
+          if-no-files-found: error

@@ -1,0 +1,31 @@
+name: Build Chrome Extension
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck && npm run test && npm run security:scripts && npm audit --audit-level=high
+      - run: npm run build:extension
+        env:
+          MARKPIN_WEB_MATCH: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/*
+      - run: npm run package:extension
+      - uses: actions/upload-artifact@v7
+        with:
+          name: markpin-companion-beta-${{ github.ref_name }}
+          path: dist/markpin-companion-beta.zip
+          if-no-files-found: error

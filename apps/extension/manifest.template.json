@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "MarkPin Companion — BETA",
+  "short_name": "MarkPin",
+  "version": "__VERSION__",
+  "description": "Salve respostas de chats de IA no MarkPin e envie ações revisáveis para o editor local.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "contextMenus", "sidePanel", "scripting", "activeTab"],
+  "host_permissions": ["__MARKPIN_WEB_MATCH__", "http://localhost/*", "http://127.0.0.1/*"],
+  "optional_host_permissions": ["https://chatgpt.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Abrir MarkPin Companion",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["__MARKPIN_WEB_MATCH__", "http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["markpin-bridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
