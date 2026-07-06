@@ -31,7 +31,7 @@
     "dompurify": "3.4.11",
     "i18next": "26.3.3",
     "idb": "8.0.3",
-    "lucide-react": "1.21.0",
+    "lucide-react": "1.23.0",
     "marked": "18.0.5",
     "react": "19.2.7",
     "react-dom": "19.2.7",
